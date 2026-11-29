@@ -31,19 +31,20 @@
 
 ## 主要データの場所（`index.html` 内）
 
-- `VEHICLES`: のりもの60種（名前・オノマトペ・効果音タイプ・やさしい一言 ほか）
-- `VEHICLE_ART` / `vehicleBody()` / `buildVehicleSVG()`: のりもののアニメ付きSVGイラスト生成
-- `SCENE_OF` / `SCENE_GROUPS` / `LEFT_FACING_IDS`: のりものの居場所（road/rail/sky/sea）・ずかんの分類・左向きイラストの一覧
+- `VEHICLES`: のりもの60種（名前・オノマトペ・効果音の種類 `sound`・のりものごとの音の調整 `sp`・やさしい一言 ほか）
+- `VEHICLE_ART` / `vehicleBody()` / `buildVehicleSVG()`: のりもののアニメ付きSVGイラスト生成。輪郭線つきの共通パーツ（`wheelP`／`winP`／`cabR`／`truckR`／`sedan`／`busR`／`railcar`／`hullR` など）を組み合わせ、**すべて右向き**・タイヤの接地は y=169（viewBox 240×180）で描く
+- `SCENE_OF` / `SCENE_GROUPS` / `LEFT_FACING_IDS`: のりものの居場所（road/rail/sky/sea）・ずかんの分類・左向きイラストの一覧（現在は空）
 - `initSceneryTiles()` / `sceneryHTML()`: ふうけい（空・雲・山・街・道／線路／海）の生成。寸法は親要素の CSS 変数 `--ground`／`--sc`／`--vw` で決まる
 - `STORIES`: 名前差し込み式のお話46話（`{name}` プレースホルダ、`short`／`long`）
-- `SOUND_PARAMS` / `playSound()`: Web Audio による効果音合成
+- `SFX` / `SFX_TRIM` / `playSound()` / `playVehicleSound()`: Web Audio による効果音合成。`SFX` が音の種類ごとのレシピ、`SFX_TRIM` が種類ごとの音量補正（聞こえる大きさをそろえる倍率）
 - `APP_VERSION`: スタート画面に表示するバージョン
 
 ## AI 特有の作業ガイド
 
 - **描画の確認**: UI/SVG を変更したら、ヘッドレス Chrome でスクリーンショットを撮り、ランタイムエラーが無いことと見た目を確認する。
 - **構文チェック**: `index.html` の `<script>` を抽出して `node --check`、`service-worker.js` も `node --check`。
-- **データ整合**: のりもの・お話・効果音の参照（`id`／`shape`／`sound`）が一致しているか検証する。のりものを追加したら `SCENE_OF`（道以外の場合）と `LEFT_FACING_IDS`（左向きに描いた場合）も更新する。
+- **データ整合**: のりもの・お話・効果音の参照（`id`／`shape`／`sound`）が一致しているか検証する。のりものを追加したら `SCENE_OF`（道以外の場合）と `LEFT_FACING_IDS`（左向きに描いた場合）も更新する。`sound` は `SFX` にある種類を指定する。
+- **効果音の確認**: 音を足す・変えるときは `OfflineAudioContext` で書き出し、300Hz〜6kHz の大きさ（スマホのスピーカーで聞こえる帯域）が他の音とそろうよう `SFX_TRIM` を調整する。200Hz 以下だけに頼る音は小さなスピーカーで聞こえない。
 - **リリース時のバージョン更新**: `index.html` の `APP_VERSION` と `service-worker.js` の `CACHE` を必ず一緒に更新する（詳細は CONTRIBUTING.md の「バージョニング」を参照）。
 - **コーディング規約・コミット規約**: [CONTRIBUTING.md](./CONTRIBUTING.md) に従う。
 - **ブランチ運用**: feature ブランチを作成せず、常に `main` 上で直接コミットして push する。
